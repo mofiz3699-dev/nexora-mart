@@ -37,6 +37,7 @@ footer strong{color:white}.modal{display:none;position:fixed;inset:0;background:
 .cart-row{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #edf0f6}
 .qty button{border:0;background:#edf0f6;border-radius:6px;padding:4px 9px;margin:0 4px}
 .total{font-size:20px;font-weight:800;text-align:right;margin:18px 0}
+.customer-form{margin:18px 0}.customer-form h3{margin:0 0 12px}.customer-form label{display:block;font-size:14px;font-weight:700;margin:11px 0 6px}.customer-form input,.customer-form textarea{width:100%;padding:12px;border:1px solid #d8deea;border-radius:9px;font:inherit;background:#fff}.customer-form textarea{resize:vertical}
 .checkout{width:100%;background:#16a34a;color:white;border:0;border-radius:10px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero-art{display:none}}
 @media(max-width:430px){header{padding:13px 4%}.logo{font-size:19px}.grid{gap:10px}.photo{height:125px;font-size:58px}.info{padding:11px}.info h3{font-size:14px}.desc{font-size:12px}.price{font-size:17px}}
@@ -64,8 +65,17 @@ footer strong{color:white}.modal{display:none;position:fixed;inset:0;background:
   <div class="panel">
     <div class="panel-head"><h2>Your Cart</h2><button class="close" onclick="closeCart()">×</button></div>
     <div id="cartItems"></div><div class="total" id="total">Total: ₹0</div>
-    <button class="checkout" onclick="checkout()">Order on WhatsApp</button>
-    <p style="font-size:12px;color:#667085">WhatsApp checkout needs your own number to be added in the code.</p>
+    <div class="customer-form">
+      <h3>Delivery Details</h3>
+      <label for="customerName">Customer Name *</label>
+      <input id="customerName" type="text" autocomplete="name" placeholder="Enter your full name">
+      <label for="customerPhone">Contact Number *</label>
+      <input id="customerPhone" type="tel" autocomplete="tel" placeholder="Enter your phone number">
+      <label for="customerAddress">Delivery Address *</label>
+      <textarea id="customerAddress" rows="3" autocomplete="street-address" placeholder="House no., street, village/town, district, PIN code"></textarea>
+    </div>
+    <button class="checkout" onclick="checkout()">Send Order on WhatsApp</button>
+    <p style="font-size:12px;color:#667085">Order details will open in WhatsApp. Press Send there to submit the order.</p>
   </div>
 </div>
 <script>
@@ -98,12 +108,37 @@ function renderCart(){
  document.getElementById("total").textContent="Total: ₹"+total.toLocaleString("en-IN");
 }
 function checkout(){
- const phone="918861632894"; // Replace with your WhatsApp number, including country code, without + sign.
- const entries=Object.entries(cart);if(!entries.length){alert("Your cart is empty.");return}
- if(phone.includes("X")){alert("Please add your WhatsApp number in the code first. Find: 91XXXXXXXXXX");return}
- let lines=entries.map(([id,qty])=>{let p=products.find(x=>x.id==id);return `${p.name} x ${qty} = ₹${p.price*qty}`});
- let total=entries.reduce((s,[id,qty])=>s+products.find(p=>p.id==id).price*qty,0);
- let msg="Hello Nexora Mart! I want to order:\\n"+lines.join("\\n")+"\\nTotal: ₹"+total;
+ const phone="918861632894";
+ const entries=Object.entries(cart);
+ if(!entries.length){alert("Your cart is empty.");return}
+ const customerName=document.getElementById("customerName").value.trim();
+ const customerPhone=document.getElementById("customerPhone").value.trim();
+ const customerAddress=document.getElementById("customerAddress").value.trim();
+ if(!customerName||!customerPhone||!customerAddress){
+   alert("Please enter your name, contact number and delivery address.");
+   return;
+ }
+ if(!/^[0-9+\\-\\s()]{7,18}$/.test(customerPhone)){
+   alert("Please enter a valid contact number.");
+   return;
+ }
+ const lines=entries.map(([id,qty])=>{
+   const p=products.find(x=>x.id==id);
+   return `${p.name} x ${qty} = ₹${p.price*qty}`;
+ });
+ const total=entries.reduce((s,[id,qty])=>s+products.find(p=>p.id==id).price*qty,0);
+ const msg=[
+   "Hello Nexora Mart! I want to place an order.",
+   "",
+   "Customer Name: "+customerName,
+   "Contact Number: "+customerPhone,
+   "Delivery Address: "+customerAddress,
+   "",
+   "Order Details:",
+   ...lines,
+   "",
+   "Total: ₹"+total
+ ].join("\\n");
  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
 }
 document.getElementById("year").textContent=new Date().getFullYear();
