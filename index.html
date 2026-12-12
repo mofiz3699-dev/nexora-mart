@@ -138,7 +138,7 @@ function checkout(){
    ...lines,
    "",
    "Total: ₹"+total
- ].join("\\n");
+ ].join("\n");
  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
 }
 document.getElementById("year").textContent=new Date().getFullYear();
