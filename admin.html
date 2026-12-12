@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827"><title>Nexora Mart | Admin Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#101827;font-family:Arial,Helvetica,sans-serif}
+header{background:#101827;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header a{color:#ffb84d;text-decoration:none;font-weight:bold}.wrap{max-width:900px;margin:24px auto;padding:0 16px}
+.card{background:white;border:1px solid #e1e6ef;border-radius:14px;padding:20px;margin-bottom:18px;box-shadow:0 4px 15px #17213b0a}
+h1{font-size:24px;margin:0}h2{font-size:19px;margin:0 0 15px}
+.notice{background:#fff4d8;border:1px solid #f3d58b;color:#674b13;border-radius:10px;padding:13px;line-height:1.5;font-size:14px}
+label{display:block;font-weight:bold;font-size:14px;margin:12px 0 6px}
+input,textarea{width:100%;padding:12px;border:1px solid #cfd6e2;border-radius:9px;font:inherit;background:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+button,.btn{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
+.primary{background:#6d5dfc;color:white}.secondary{background:#e9edf5;color:#172033}.danger{background:#fee2e2;color:#991b1b}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #edf0f5;padding:13px 0}
+.item:last-child{border-bottom:0}.item strong{display:block}.muted{color:#667085;font-size:13px;margin-top:4px}
+.item-actions{display:flex;gap:7px;flex-shrink:0}.empty{color:#667085}
+@media(max-width:560px){.row{grid-template-columns:1fr}.item{align-items:flex-start}.item-actions{flex-direction:column}.card{padding:16px}}
+</style></head>
+<body>
+<header><h1>NEXORA MART · Admin</h1><a href="index.html">View Store ↗</a></header>
+<div class="wrap">
+ <div class="notice"><strong>Important:</strong> This starter admin panel saves products only in this browser on this device. It does not securely sync changes to other customers' devices. GitHub Pages is a static host; a secure shared admin panel needs a database and authentication service. Do not treat this page as a secure login.</div>
+ <section class="card" style="margin-top:18px">
+  <h2 id="formTitle">Add a Product</h2>
+  <form id="productForm">
+   <input type="hidden" id="productId">
+   <label for="name">Product Name *</label><input id="name" required maxlength="70" placeholder="e.g. Cotton T-Shirt">
+   <div class="row">
+    <div><label for="category">Category *</label><input id="category" required maxlength="35" placeholder="e.g. Fashion"></div>
+    <div><label for="price">Price (₹) *</label><input id="price" required type="number" min="1" step="1" placeholder="399"></div>
+   </div>
+   <div class="row">
+    <div><label for="emoji">Product Icon / Emoji</label><input id="emoji" maxlength="8" value="🛍️" placeholder="👕"></div>
+    <div><label for="description">Short Description</label><input id="description" maxlength="100" placeholder="Comfortable everyday wear"></div>
+   </div>
+   <div class="actions"><button class="primary" type="submit" id="saveBtn">Save Product</button><button class="secondary" type="button" onclick="resetForm()">Clear</button></div>
+  </form>
+ </section>
+ <section class="card">
+  <h2>Products (<span id="productCount">0</span>)</h2><div id="productList"></div>
+  <div class="actions"><button class="secondary" onclick="exportProducts()">Export Product Backup</button><button class="secondary" onclick="document.getElementById('importFile').click()">Import Backup</button><input id="importFile" type="file" accept="application/json" hidden onchange="importProducts(event)"></div>
+ </section>
+</div>
+<script>
+const KEY="nexoraMartProducts_v1";
+const defaults=[
+{id:1,name:"Classic T-Shirt",cat:"Fashion",price:399,emoji:"👕",desc:"Comfortable everyday wear"},
+{id:2,name:"Wireless Earbuds",cat:"Electronics",price:899,emoji:"🎧",desc:"Enjoy music on the go"},
+{id:3,name:"Smart Watch",cat:"Electronics",price:1299,emoji:"⌚",desc:"A smart everyday companion"},
+{id:4,name:"Travel Backpack",cat:"Accessories",price:699,emoji:"🎒",desc:"Room for your daily essentials"},
+{id:5,name:"Sports Shoes",cat:"Fashion",price:999,emoji:"👟",desc:"Made for everyday movement"},
+{id:6,name:"Coffee Mug",cat:"Home",price:199,emoji:"☕",desc:"Your favourite drink, your way"},
+{id:7,name:"Desk Lamp",cat:"Home",price:549,emoji:"💡",desc:"Brighten your study space"},
+{id:8,name:"Sunglasses",cat:"Accessories",price:349,emoji:"🕶️",desc:"A simple finishing touch"}];
+let products;
+try{const saved=JSON.parse(localStorage.getItem(KEY));products=Array.isArray(saved)?saved:defaults.slice()}catch(e){products=defaults.slice()}
+function persist(){localStorage.setItem(KEY,JSON.stringify(products));render()}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ document.getElementById("productCount").textContent=products.length;
+ document.getElementById("productList").innerHTML=products.length?products.map(p=>`<div class="item"><div><strong>${esc(p.emoji)} ${esc(p.name)}</strong><div class="muted">${esc(p.cat)} · ₹${Number(p.price).toLocaleString("en-IN")} · ${esc(p.desc)}</div></div><div class="item-actions"><button class="secondary" onclick="editProduct(${Number(p.id)})">Edit</button><button class="danger" onclick="deleteProduct(${Number(p.id)})">Delete</button></div></div>`).join(""):'<p class="empty">No products yet. Add your first product above.</p>';
+}
+function resetForm(){document.getElementById("productForm").reset();document.getElementById("productId").value="";document.getElementById("emoji").value="🛍️";document.getElementById("formTitle").textContent="Add a Product";document.getElementById("saveBtn").textContent="Save Product"}
+function editProduct(id){const p=products.find(x=>Number(x.id)===id);if(!p)return;document.getElementById("productId").value=p.id;document.getElementById("name").value=p.name;document.getElementById("category").value=p.cat;document.getElementById("price").value=p.price;document.getElementById("emoji").value=p.emoji||"🛍️";document.getElementById("description").value=p.desc||"";document.getElementById("formTitle").textContent="Edit Product";document.getElementById("saveBtn").textContent="Update Product";window.scrollTo({top:0,behavior:"smooth"})}
+function deleteProduct(id){const p=products.find(x=>Number(x.id)===id);if(!p||!confirm(`Delete "${p.name}"?`))return;products=products.filter(x=>Number(x.id)!==id);persist();resetForm()}
+document.getElementById("productForm").addEventListener("submit",e=>{
+ e.preventDefault();const id=document.getElementById("productId").value;
+ const p={id:id?Number(id):Date.now(),name:document.getElementById("name").value.trim(),cat:document.getElementById("category").value.trim(),price:Number(document.getElementById("price").value),emoji:document.getElementById("emoji").value.trim()||"🛍️",desc:document.getElementById("description").value.trim()};
+ if(!p.name||!p.cat||!Number.isFinite(p.price)||p.price<1){alert("Please enter a product name, category and valid price.");return}
+ if(id){products=products.map(x=>Number(x.id)===Number(id)?p:x)}else products.push(p);
+ persist();resetForm();alert("Saved in this browser. The store on this same device will use the updated product list.")
+});
+function exportProducts(){const blob=new Blob([JSON.stringify(products,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="nexora-products-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function importProducts(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data)||data.some(p=>!p.name||!p.cat||!Number.isFinite(Number(p.price))))throw Error();products=data.map((p,i)=>({...p,id:Number(p.id)||Date.now()+i,price:Number(p.price)}));persist();alert("Product backup imported into this browser.")}catch(err){alert("Invalid product backup file.")}e.target.value=""};reader.readAsText(file)}
+render();
+</script></body></html>

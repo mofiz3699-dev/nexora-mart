@@ -60,7 +60,7 @@ footer strong{color:white}.modal{display:none;position:fixed;inset:0;background:
   <div class="grid" id="grid"></div>
   <div class="note"><strong>Demo shop:</strong> These are sample products and prices. Before accepting real orders, replace them with your actual products and set your WhatsApp number in the website code.</div>
 </main>
-<footer><strong>Nexora Mart</strong><br>Shop Smart, Live Better!<br>Contact: Add your phone number here<br>© <span id="year"></span> Nexora Mart. All rights reserved.</footer>
+<footer><strong>Nexora Mart</strong><br>Shop Smart, Live Better!<br>Contact: WhatsApp orders<br><a href="admin.html" style="color:#ffb84d">Open Admin Panel</a><br>© <span id="year"></span> Nexora Mart. All rights reserved.</footer>
 <div class="modal" id="modal" onclick="if(event.target===this)closeCart()">
   <div class="panel">
     <div class="panel-head"><h2>Your Cart</h2><button class="close" onclick="closeCart()">×</button></div>
@@ -79,7 +79,7 @@ footer strong{color:white}.modal{display:none;position:fixed;inset:0;background:
   </div>
 </div>
 <script>
-const products=[
+const defaultProducts=[
  {id:1,name:"Classic T-Shirt",cat:"Fashion",price:399,emoji:"👕",desc:"Comfortable everyday wear"},
  {id:2,name:"Wireless Earbuds",cat:"Electronics",price:899,emoji:"🎧",desc:"Enjoy music on the go"},
  {id:3,name:"Smart Watch",cat:"Electronics",price:1299,emoji:"⌚",desc:"A smart everyday companion"},
@@ -89,6 +89,13 @@ const products=[
  {id:7,name:"Desk Lamp",cat:"Home",price:549,emoji:"💡",desc:"Brighten your study space"},
  {id:8,name:"Sunglasses",cat:"Accessories",price:349,emoji:"🕶️",desc:"A simple finishing touch"}
 ];
+const PRODUCT_STORAGE_KEY="nexoraMartProducts_v1";
+let products;
+try {
+ const saved=JSON.parse(localStorage.getItem(PRODUCT_STORAGE_KEY));
+ products=Array.isArray(saved)?saved:defaultProducts;
+} catch(e) { products=defaultProducts; }
+
 let cart={},active="All";
 const cats=["All",...new Set(products.map(p=>p.cat))];
 function renderCategories(){document.getElementById("categories").innerHTML=cats.map(c=>`<button class="chip ${active===c?'active':''}" onclick="active='${c}';renderCategories();renderProducts()">${c}</button>`).join("")}
